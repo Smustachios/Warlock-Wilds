@@ -158,8 +158,6 @@ public class Spinner
         // 100% give wild if no wild on the board
         if (!hasWild)
         {
-            Debug.Log("DONT HAVE WILD");
-
             Vector2 newWild = emptySymbols[rng.Next(0, emptySymbols.Count)];
 
             int hearts = MakeHearts();
@@ -168,13 +166,10 @@ public class Spinner
             board.BoardGrid[(int)newWild.X, (int)newWild.Y] = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
             wild = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
             wildHit = true;
-            Debug.Log($"WILD HAS {hearts} HEARTS");
         }
         // Only small chance to get new wild if already has a wild on the board
         else
         {
-            Debug.Log("HAVE WILD");
-
             if (rng.NextDouble() < extraWildP)
             {
                 Vector2 newWild = emptySymbols[rng.Next(0, emptySymbols.Count)];
@@ -185,7 +180,6 @@ public class Spinner
                 board.BoardGrid[(int)newWild.X, (int)newWild.Y] = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
                 wild = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
                 wildHit = true;
-                Debug.Log($"WILD HAS {hearts} HEARTS (HAVE WILD)");
 
             }
             else

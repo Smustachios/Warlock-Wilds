@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class GameSymbol : MonoBehaviour
 {
+    public MoveSymbol Mover { get; private set; }
+
     public Symbols Type {  get; set; }
     public int Hearts { get; set; }
     public int Multiplier { get; set; }
@@ -11,6 +13,10 @@ public class GameSymbol : MonoBehaviour
     [SerializeField]
     public TextMeshPro MultiplierText;
 
+    public void Awake()
+    {
+        Mover = GetComponent<MoveSymbol>();
+    }
 
     public void WildSetup(Symbols type, int hearts, int multiplier, Vector2 coords)
     {

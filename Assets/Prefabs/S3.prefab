@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 871216118108527192}
   - component: {fileID: 3740884235687694938}
   - component: {fileID: 8645526871943374117}
+  - component: {fileID: -3056526910645876346}
   m_Layer: 0
   m_Name: S3
   m_TagString: Untagged
@@ -106,3 +107,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSymbol
   MultiplierText: {fileID: 0}
+--- !u!114 &-3056526910645876346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2563470216953110332}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4079795486d801c4ea9595e9e9f9bd46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MoveSymbol
+  speed: 0.1

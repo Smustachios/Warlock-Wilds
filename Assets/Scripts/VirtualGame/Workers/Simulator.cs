@@ -43,7 +43,6 @@ public class Simulator
             fullSpin.movedSymbols = cleaner.MoveSymbols(board);
 
             Symbol wild = spinner.MakeWild(board, out bool wildHit);
-            Debug.Log($"GOT WILD WITH {wild.Hearts} HEARTS, AND WILDHIT IS {wildHit}");
 
             if (wildHit)
             {

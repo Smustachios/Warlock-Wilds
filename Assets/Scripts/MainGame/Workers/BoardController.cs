@@ -22,6 +22,8 @@ public class BoardController : MonoBehaviour
 
     public void SetBoard(Symbol[,] board)
     {
+        float delay = 0;
+
         for (int i = 0; i < board.GetLength(0); i++)
         {
             int yPos = 1;
@@ -29,11 +31,15 @@ public class BoardController : MonoBehaviour
             for (int j = 0; j < board.GetLength(1); j++)
             {
                 Symbols type = board[i, j].SymbolType;
-                GameObject prefab = Instantiate(GetSymbolType(type), new Vector2(Rows[i].transform.position.x, yPos), ClubPrefab.transform.rotation, Rows[i].transform);
-                prefab.GetComponent<GameSymbol>().Type = type;
+                GameObject prefab = Instantiate(GetSymbolType(type), new Vector2(Rows[i].transform.position.x, yPos + 3), ClubPrefab.transform.rotation, Rows[i].transform);
+                GameSymbol gs = prefab.GetComponent<GameSymbol>();
+                gs.Type = type;
                 symbols[i, j] = prefab;
+                gs.Mover.Move(yPos, delay);
                 yPos--;
             }
+
+            delay += 0.01f;
         }
     }
 
@@ -132,13 +138,13 @@ public class BoardController : MonoBehaviour
             if (symbolToMove != null)
             {
                 symbolToMove.transform.position = new Vector2(symbolToMove.transform.position.x, GetColumnCoord(symbol.Key.Y));
+                //symbolToMove.GetComponent<GameSymbol>().Mover.Move(new Vector2(symbolToMove.transform.position.x, GetColumnCoord(symbol.Key.Y)));
             }
         }
     }
 
     public void MakeWild(Symbol wild)
     {
-        Debug.Log($"MAKING WILD");
         GameObject wildPrefab = Instantiate(WildPrefab, new Vector2(GetRowCoord(wild.Coordinates.X), GetColumnCoord(wild.Coordinates.Y)), WildPrefab.transform.rotation, Rows[(int)wild.Coordinates.X].transform);
         Transform[] hearts = wildPrefab.GetComponentsInChildren<Transform>();
         symbols[(int)wild.Coordinates.X, (int)wild.Coordinates.Y] = wildPrefab;

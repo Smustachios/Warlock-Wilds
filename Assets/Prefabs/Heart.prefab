@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1805727072908097556}
   - component: {fileID: 5098893990808934203}
   - component: {fileID: 7628212342773282570}
+  - component: {fileID: -4964331250646157039}
   m_Layer: 0
   m_Name: Heart
   m_TagString: Untagged
@@ -106,3 +107,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSymbol
   MultiplierText: {fileID: 0}
+--- !u!114 &-4964331250646157039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697463573165071639}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4079795486d801c4ea9595e9e9f9bd46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MoveSymbol
+  speed: 0.1
