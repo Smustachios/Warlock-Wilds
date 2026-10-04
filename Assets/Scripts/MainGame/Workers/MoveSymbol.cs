@@ -24,6 +24,13 @@ public class MoveSymbol : MonoBehaviour
         stopper = delay;
     }
 
+    public void Move(float endPos)
+    {
+        targetPos = endPos;
+        this.enabled = true;
+        moving = true;
+    }
+
     private void Update()
     {
         if (moving)

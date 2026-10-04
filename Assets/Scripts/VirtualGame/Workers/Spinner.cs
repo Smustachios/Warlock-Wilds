@@ -14,8 +14,8 @@ public class Spinner
     private float extraWildP = 0.25f;
     private float extraHeartP = 0.25f;
     private float extraMultiplierP = 0.15f;
-    private float bonusSymbolP = 0.25f;
-    private float symbolBonusP = 0.15f;
+    private float bonusSymbolP = 0.1f;
+    private float symbolBonusP = 0.01f;
 
     // First spin of the game
     public void InitialSpin(Board board, List<Reel> reels)
@@ -116,7 +116,7 @@ public class Spinner
     {
         List<Vector2> emptySymbols = new List<Vector2>();
         bool hasWild = false;
-        Symbol wild;
+        Symbol wild = new Symbol(Symbols.Empty);
 
         // Check all the avaible spots to put wilds first and then make wild
 

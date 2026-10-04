@@ -137,8 +137,8 @@ public class BoardController : MonoBehaviour
 
             if (symbolToMove != null)
             {
-                symbolToMove.transform.position = new Vector2(symbolToMove.transform.position.x, GetColumnCoord(symbol.Key.Y));
-                //symbolToMove.GetComponent<GameSymbol>().Mover.Move(new Vector2(symbolToMove.transform.position.x, GetColumnCoord(symbol.Key.Y)));
+                //symbolToMove.transform.position = new Vector2(symbolToMove.transform.position.x, GetColumnCoord(symbol.Key.Y));
+                symbolToMove.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
             }
         }
     }
@@ -163,8 +163,8 @@ public class BoardController : MonoBehaviour
     {
         foreach (var symbol in newSymbols)
         {
-            GameObject symbolPrefab = Instantiate(GetSymbolType(symbol.Value), new Vector2(GetRowCoord(symbol.Key.X), GetColumnCoord(symbol.Key.Y)), Quaternion.Euler(Vector2.zero), Rows[(int)symbol.Key.X].transform);
-
+            GameObject symbolPrefab = Instantiate(GetSymbolType(symbol.Value), new Vector2(GetRowCoord(symbol.Key.X), GetColumnCoord(symbol.Key.Y) + 3), Quaternion.Euler(Vector2.zero), Rows[(int)symbol.Key.X].transform);
+            symbolPrefab.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
             symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = symbolPrefab;
         }
     }

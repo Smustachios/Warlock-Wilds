@@ -154,16 +154,17 @@ public class GameManager : MonoBehaviour
             boardController.MoveSymbols(spin.movedSymbols);
             yield return new WaitForSeconds(timerOne);
 
-            if (spin.wild.SymbolType != Symbols.Empty)
+            if (spin.wild.SymbolType == Symbols.Wild)
             {
                 boardController.MakeWild(spin.wild);
-                yield return new WaitForSeconds(timerOne);
             }
 
-            if (spin.newSymbols.Count > 0)
-            {
-                boardController.ReSpin(spin.newSymbols);
-            }
+            //if (spin.newSymbols.Count > 0)
+            //{
+            //    boardController.ReSpin(spin.newSymbols);
+            //}
+            boardController.ReSpin(spin.newSymbols);
+
         }
         boardController.Wilds.Clear();
 
