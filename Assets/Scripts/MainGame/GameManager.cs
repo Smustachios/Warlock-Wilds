@@ -22,6 +22,8 @@ public class GameManager : MonoBehaviour
     private int bonusLevel = 1;
     private decimal totalWin = 0;
 
+    private int regularTracker = 0;
+
 
 
     private void Awake()
@@ -31,6 +33,16 @@ public class GameManager : MonoBehaviour
         bankrollManager = GetComponent<BankrollManager>();
 
         canvasController.SetBankroll($"{decimal.Round(bankrollManager.Bankroll, 2)}");
+    }
+
+    private void OnEnable()
+    {
+        boardController.ReelsStopped += ShowWins;
+    }
+
+    private void ShowWins()
+    {
+        boardController.ShowWins(spinData.RegularSpins[regularTracker].wins);
     }
 
     public void SpinButton()
@@ -131,8 +143,9 @@ public class GameManager : MonoBehaviour
 
     IEnumerator GameLoop(List<FullSpin> spins)
     {
-        foreach (FullSpin spin in spins)
+        for (int i = 0; i < spins.Count; i++)
         {
+            FullSpin spin = spins[i];
             if (spin.wins.Count <= 0)
             {
                 break;
@@ -148,7 +161,6 @@ public class GameManager : MonoBehaviour
             canvasController.SetSpinWin("");
 
             boardController.ClearWins(spin.wins);
-            boardController.ClearWilds();
             yield return new WaitForSeconds(timerOne);
 
             boardController.MoveSymbols(spin.movedSymbols);
@@ -159,12 +171,7 @@ public class GameManager : MonoBehaviour
                 boardController.MakeWild(spin.wild);
             }
 
-            //if (spin.newSymbols.Count > 0)
-            //{
-            //    boardController.ReSpin(spin.newSymbols);
-            //}
             boardController.ReSpin(spin.newSymbols);
-
         }
         boardController.Wilds.Clear();
 

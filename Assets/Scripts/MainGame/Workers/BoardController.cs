@@ -2,9 +2,12 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using System.Diagnostics.Metrics;
 
 public class BoardController : MonoBehaviour
 {
+    public Action ReelsStopped;
+
     [SerializeField]
     private GameObject[] Rows;
 
@@ -19,9 +22,9 @@ public class BoardController : MonoBehaviour
     private GameObject[,] symbols = new GameObject[5, 3];
 
 
-
     public void SetBoard(Symbol[,] board)
     {
+        // Symbol dropping animation delay for reels
         float delay = 0;
 
         for (int i = 0; i < board.GetLength(0); i++)
@@ -30,10 +33,11 @@ public class BoardController : MonoBehaviour
 
             for (int j = 0; j < board.GetLength(1); j++)
             {
-                Symbols type = board[i, j].SymbolType;
-                GameObject prefab = Instantiate(GetSymbolType(type), new Vector2(Rows[i].transform.position.x, yPos + 3), ClubPrefab.transform.rotation, Rows[i].transform);
+                Symbol virtualSymbol = board[i, j];
+                GameObject prefab = Instantiate(GetSymbolType(virtualSymbol.SymbolType), new Vector2(Rows[i].transform.position.x, yPos + 3), ClubPrefab.transform.rotation, Rows[i].transform);
                 GameSymbol gs = prefab.GetComponent<GameSymbol>();
-                gs.Type = type;
+                gs.Type = virtualSymbol.SymbolType;
+                gs.Coordinates = new Vector2(virtualSymbol.Coordinates.X, virtualSymbol.Coordinates.Y);
                 symbols[i, j] = prefab;
                 gs.Mover.Move(yPos, delay);
                 yPos--;
@@ -45,13 +49,14 @@ public class BoardController : MonoBehaviour
 
     public void ShowWins(List<WinningCombo> wins)
     {
-        foreach (WinningCombo w in wins)
+        for (int i = 0; i < wins.Count; i++) 
         {
-            foreach (System.Numerics.Vector2 coord in w.Coordinates)
-            {
-                SpriteRenderer symbol = symbols[(int)coord.X, (int)coord.Y].GetComponent<SpriteRenderer>();
+            WinningCombo win = wins[i];
 
-                symbol.color = Color.red;
+            for (int j = 0; j < win.Coordinates.Count; j++)
+            {
+                // ANIMATION
+                SpriteRenderer renderer = symbols[(int)win.Coordinates[j].X, (int)win.Coordinates[j].Y].GetComponent<SpriteRenderer>();
             }
         }
     }
@@ -68,44 +73,42 @@ public class BoardController : MonoBehaviour
 
     public void ClearWins(List<WinningCombo> wins)
     {
-        foreach (WinningCombo w in wins)
+        for (int i = 0; i < wins.Count; i++) 
         {
-            foreach (System.Numerics.Vector2 coord in w.Coordinates)
+            WinningCombo wc = wins[i];
+
+            for (int j = 0; j < wc.Coordinates.Count; j++)
             {
-                GameObject symbolToClear = symbols[(int)coord.X, (int)coord.Y];
+                GameObject symbolToClear = symbols[(int)wc.Coordinates[j].X, (int)wc.Coordinates[j].Y];
 
                 if (symbolToClear.GetComponent<GameSymbol>().Type != Symbols.Wild)
                 {
                     Destroy(symbolToClear);
 
-                    symbols[(int)coord.X, (int)coord.Y] = null;
+                    symbols[(int)wc.Coordinates[j].X, (int)wc.Coordinates[j].Y] = null;
                 }
             }
         }
+
+        ClearWilds();
     }
 
     public void ClearWilds()
     {
         List<GameObject> wildsToRemove = new List<GameObject>();
 
-        foreach (GameObject wild in Wilds)
+        // Take hearth away
+        for (int i = 0; i < Wilds.Count; i++)
         {
-            GameSymbol wildScript = wild.GetComponent<GameSymbol>();
+            GameSymbol wildScript = Wilds[i].GetComponent<GameSymbol>();
 
             SpriteRenderer[] hearts = wildScript.GetComponentsInChildren<SpriteRenderer>();
 
-            for (int i = 6; i >= 1; i--)
-            {
-                if (hearts[i].enabled)
-                {
-                    hearts[i].enabled = false;
-                    break;
-                }
-            }
+            hearts[wildScript.Hearts].enabled = false;
 
             if (wildScript.Hearts <= 1)
             {
-                wildsToRemove.Add(wild);
+                wildsToRemove.Add(wildScript.gameObject);
             }
             else
             {
@@ -113,43 +116,45 @@ public class BoardController : MonoBehaviour
             }
         }
 
-        foreach (GameObject wild in wildsToRemove)
+        // Remove wilds with no hearts
+        for (int i = 0; i < wildsToRemove.Count; i++)
         {
-            Wilds.Remove(wild);
-            GameSymbol wildScript = wild.GetComponent<GameSymbol>();
+            Wilds.Remove(wildsToRemove[i]);
+            GameSymbol wildScript = wildsToRemove[i].GetComponent<GameSymbol>();
             symbols[(int)wildScript.Coordinates.x, (int)wildScript.Coordinates.y] = null;
-            Destroy(wild);
+            Destroy(wildsToRemove[i]);
         }
     }
 
-    public void MoveSymbols(Dictionary<System.Numerics.Vector2, System.Numerics.Vector2> symbols)
+    // Key = target, Value = symbol to move
+    public void MoveSymbols(Dictionary<System.Numerics.Vector2, System.Numerics.Vector2> symbolsToMove)
     {
-        foreach (var symbol in symbols)
+        foreach (var symbol in symbolsToMove)
         {
             if (symbol.Value == symbol.Key)
             {
                 continue;
             }
 
-            GameObject symbolToMove = this.symbols[(int)symbol.Value.X, (int)symbol.Value.Y];
-            this.symbols[(int)symbol.Value.X, (int)symbol.Value.Y] = null;
-            this.symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = symbolToMove;
+            GameObject objectToMove = symbols[(int)symbol.Value.X, (int)symbol.Value.Y];
+            symbols[(int)symbol.Value.X, (int)symbol.Value.Y] = null;
+            symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = objectToMove;
 
-            if (symbolToMove != null)
+            if (objectToMove != null)
             {
-                //symbolToMove.transform.position = new Vector2(symbolToMove.transform.position.x, GetColumnCoord(symbol.Key.Y));
-                symbolToMove.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
+                objectToMove.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
             }
         }
     }
 
     public void MakeWild(Symbol wild)
     {
+        Debug.Log("Inside MakeWild");
         GameObject wildPrefab = Instantiate(WildPrefab, new Vector2(GetRowCoord(wild.Coordinates.X), GetColumnCoord(wild.Coordinates.Y)), WildPrefab.transform.rotation, Rows[(int)wild.Coordinates.X].transform);
         Transform[] hearts = wildPrefab.GetComponentsInChildren<Transform>();
-        symbols[(int)wild.Coordinates.X, (int)wild.Coordinates.Y] = wildPrefab;
-
         GameSymbol wildSymbol = wildPrefab.GetComponent<GameSymbol>();
+
+        symbols[(int)wild.Coordinates.X, (int)wild.Coordinates.Y] = wildPrefab;
         wildSymbol.WildSetup(Symbols.Wild, wild.Hearts, wild.Multiplier, new Vector2(wild.Coordinates.X, wild.Coordinates.Y));
         Wilds.Add(wildPrefab);
 
@@ -198,9 +203,9 @@ public class BoardController : MonoBehaviour
 
     public void DeactivateScatters()
     {
-        foreach (var scatter in Scatters)
+        for (int i = 0; i < Scatters.Length; i++)
         {
-            scatter.SetActive(false);
+            Scatters[i].SetActive(false);
         }
     }
 
