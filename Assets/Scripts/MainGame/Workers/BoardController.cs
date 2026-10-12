@@ -6,8 +6,6 @@ using System.Diagnostics.Metrics;
 
 public class BoardController : MonoBehaviour
 {
-    public Action ReelsStopped;
-
     [SerializeField]
     private GameObject[] Rows;
 

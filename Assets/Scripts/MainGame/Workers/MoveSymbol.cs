@@ -1,11 +1,9 @@
 using System;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class MoveSymbol : MonoBehaviour
 {
     public bool lastSymbol = false;
-    private Action done;
 
     [SerializeField]
     private float speed = 1f;
@@ -35,16 +33,6 @@ public class MoveSymbol : MonoBehaviour
         moving = true;
     }
 
-    public void MoveLast(float endPos, float delay, Action finished)
-    {
-        targetPos = endPos;
-        this.enabled = true;
-        moving = true;
-        stopper = delay;
-        lastSymbol = true;
-        done = finished;
-    }
-
     private void Update()
     {
         if (moving)
@@ -61,11 +49,11 @@ public class MoveSymbol : MonoBehaviour
                     _transform.position = new Vector2(_transform.position.x, targetPos);
                     moving = false;
                     this.enabled = false;
-                }
-                if (lastSymbol)
-                {
-                    lastSymbol = false;
-                    done();
+
+                    if (lastSymbol)
+                    {
+                        lastSymbol = false;
+                    }
                 }
             }
         }

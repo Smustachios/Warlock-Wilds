@@ -22,8 +22,6 @@ public class GameManager : MonoBehaviour
     private int bonusLevel = 1;
     private decimal totalWin = 0;
 
-    private int regularTracker = 0;
-
 
 
     private void Awake()
@@ -33,16 +31,6 @@ public class GameManager : MonoBehaviour
         bankrollManager = GetComponent<BankrollManager>();
 
         canvasController.SetBankroll($"{decimal.Round(bankrollManager.Bankroll, 2)}");
-    }
-
-    private void OnEnable()
-    {
-        boardController.ReelsStopped += ShowWins;
-    }
-
-    private void ShowWins()
-    {
-        boardController.ShowWins(spinData.RegularSpins[regularTracker].wins);
     }
 
     public void SpinButton()
@@ -191,10 +179,5 @@ public class GameManager : MonoBehaviour
         canvasController.SetSpinWin("");
         canvasController.SetFreespinsMessage("5 freespins won!!");
         freespinsLeft = 5;
-    }
-
-    private void CheckScatters()
-    {
-
     }
 }
