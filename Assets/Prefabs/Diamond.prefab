@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 2016355288742075877}
   - component: {fileID: -6778510164508608603}
   - component: {fileID: -6045055633014545937}
+  - component: {fileID: -1235487033390316998}
+  - component: {fileID: -8192886923290771670}
   m_Layer: 0
   m_Name: Diamond
   m_TagString: Untagged
@@ -31,7 +33,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 333683894455176214}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2016355288742075877
@@ -81,7 +84,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 1
   m_Sprite: {fileID: 21300000, guid: 07c0c656f0204b346ac6b72d7e73e4f1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -106,7 +109,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1df2a06064cf67940bf99e4555bb97b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSymbol
-  MultiplierText: {fileID: 0}
 --- !u!114 &-6045055633014545937
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -119,4 +121,96 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4079795486d801c4ea9595e9e9f9bd46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveSymbol
-  speed: 0.1
+  speed: 1
+--- !u!114 &-1235487033390316998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755860653410608090}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65a583e1874e4634396bfdb8bdb288cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WinAnim
+  renderer: {fileID: 8875690409338985059}
+--- !u!114 &-8192886923290771670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755860653410608090}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 155ebdfee44b800448b596d872c38e7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestroySymbol
+--- !u!1001 &3629214578790433531
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7917665181658540829}
+    m_Modifications:
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8214833358322754921, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+      propertyPath: m_Name
+      value: Splash
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+--- !u!4 &333683894455176214 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3962310970968903405, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+  m_PrefabInstance: {fileID: 3629214578790433531}
+  m_PrefabAsset: {fileID: 0}
+--- !u!212 &8875690409338985059 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 5292088040372885656, guid: 4dca1d9e7b5749d49a80439f1c0674bb, type: 3}
+  m_PrefabInstance: {fileID: 3629214578790433531}
+  m_PrefabAsset: {fileID: 0}

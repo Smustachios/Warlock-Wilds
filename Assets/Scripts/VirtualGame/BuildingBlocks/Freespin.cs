@@ -6,11 +6,6 @@ public class Freespin
     public WinningCombo Scatters;
 
 
-    public Freespin()
-    {
-
-    }
-
     public Freespin(List<FullSpin> spins, WinningCombo scatters)
     {
         Spins = spins;

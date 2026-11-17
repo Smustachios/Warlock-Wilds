@@ -14,8 +14,8 @@ public class Spinner
     private float extraWildP = 0.25f;
     private float extraHeartP = 0.25f;
     private float extraMultiplierP = 0.15f;
-    private float bonusSymbolP = 0.1f;
-    private float symbolBonusP = 0.01f;
+    private float bonusSymbolP = 0.3f;
+    private float symbolBonusP = 0.1f;
 
     // First spin of the game
     public void InitialSpin(Board board, List<Reel> reels)
@@ -65,7 +65,7 @@ public class Spinner
         Random rng = new Random();
         Dictionary<Vector2, Symbols> newSymbols = new Dictionary<Vector2, Symbols>();
 
-        for (int i = 0; i < board.BoardGrid.GetLength(0); i++)
+        for (int i = 0; i < 5; i++)
         {
             Reel reel = reels[i];
             int emptys = 0;
@@ -73,7 +73,7 @@ public class Spinner
             bool hasBonus = false;
 
             // Start putting symbols on the board from bottom to top
-            for (int j = board.BoardGrid.GetLength(1) - 1; j >= 0; j--)
+            for (int j = 2; j >= 0; j--)
             {
                 Symbols symbol = board.BoardGrid[i, j].SymbolType;
 
@@ -126,7 +126,7 @@ public class Spinner
             bool rowHasWild = false;
             List<Vector2> rowSymbols = new List<Vector2>();
 
-            for (int j = 0; j < board.BoardGrid.GetLength(1); j++)
+            for (int j = 2; j >= 0; j--)
             {
                 // Cant have more than 1 wild on each reel
                 if (board.BoardGrid[i, j].SymbolType == Symbols.Wild)
@@ -138,6 +138,7 @@ public class Spinner
                 if (board.BoardGrid[i, j].SymbolType == Symbols.Empty)
                 {
                     rowSymbols.Add(new Vector2(i, j));
+                    break; // Wild will only land on first empty spot on the reel
                 }
             }
 
@@ -163,8 +164,8 @@ public class Spinner
             int hearts = MakeHearts();
             int multiplier = MakeMultiplier();
 
-            board.BoardGrid[(int)newWild.X, (int)newWild.Y] = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
             wild = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
+            board.BoardGrid[(int)newWild.X, (int)newWild.Y] = new Symbol(Symbols.Wild, wild.Multiplier, wild.Hearts, new Vector2(wild.Coordinates.X, wild.Coordinates.Y));
             wildHit = true;
         }
         // Only small chance to get new wild if already has a wild on the board
@@ -177,8 +178,8 @@ public class Spinner
                 int hearts = MakeHearts();
                 int multiplier = MakeMultiplier();
 
-                board.BoardGrid[(int)newWild.X, (int)newWild.Y] = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
                 wild = new Symbol(Symbols.Wild, multiplier, hearts, new Vector2(newWild.X, newWild.Y));
+                board.BoardGrid[(int)newWild.X, (int)newWild.Y] = new Symbol(Symbols.Wild, wild.Multiplier, wild.Hearts, new Vector2(wild.Coordinates.X, wild.Coordinates.Y));
                 wildHit = true;
 
             }

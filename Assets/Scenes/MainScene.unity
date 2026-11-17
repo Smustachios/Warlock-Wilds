@@ -1933,6 +1933,7 @@ GameObject:
   - component: {fileID: 659607812}
   - component: {fileID: 659607811}
   - component: {fileID: 659607815}
+  - component: {fileID: 659607816}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -2045,6 +2046,20 @@ MonoBehaviour:
   Bankroll: {fileID: 600574141}
   FreespinsMessage: {fileID: 72520582}
   FreespinsLeft: {fileID: 1575784456}
+--- !u!114 &659607816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 659607810}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cdc5595bcfbcec48a9389bbe0892cde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShowWin
+  stopper: {fileID: 1770182752}
+  speed: 0.5
 --- !u!1001 &678322468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3784,6 +3799,8 @@ GameObject:
   - component: {fileID: 1770182747}
   - component: {fileID: 1770182749}
   - component: {fileID: 1770182750}
+  - component: {fileID: 1770182751}
+  - component: {fileID: 1770182752}
   m_Layer: 0
   m_Name: GM
   m_TagString: Untagged
@@ -3860,7 +3877,6 @@ MonoBehaviour:
   - {fileID: 800362219}
   - {fileID: 588302138}
   - {fileID: 1335196324}
-  Wilds: []
 --- !u!114 &1770182750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3874,6 +3890,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BankrollManager
   Bet: 1
+--- !u!114 &1770182751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770182746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05f53e3ef1508404391d7f18820c00cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameLoop
+--- !u!114 &1770182752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770182746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1dfffa2739473646b8308bf3d7a25ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LoopTimer
 --- !u!1 &1778928696
 GameObject:
   m_ObjectHideFlags: 0

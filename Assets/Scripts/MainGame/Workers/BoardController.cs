@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
-using System.Diagnostics.Metrics;
 
 public class BoardController : MonoBehaviour
 {
@@ -10,173 +9,224 @@ public class BoardController : MonoBehaviour
     private GameObject[] Rows;
 
     [SerializeField]
-    private GameObject ClubPrefab, DiamondPrefab, HeartPrefab, SpadePrefab, S1Prefab, S2Prefab, S3Prefab, S4Prefab, BonusPrefab, WildPrefab;
+    private GameObject ClubPrefab, DiamondPrefab, HeartPrefab, SpadePrefab, 
+        S1Prefab, S2Prefab, S3Prefab, S4Prefab, BonusPrefab, WildPrefab;
 
     [SerializeField]
     private GameObject[] Scatters;
 
-    public List<GameObject> Wilds = new List<GameObject>();
-
+    private LoopTimer stopper;
+    private Action winAnimsFinished;
+    private Action winlineShown;
+    private List<GameObject> Wilds = new List<GameObject>();
     private GameObject[,] symbols = new GameObject[5, 3];
+    private int winlineTracker = 0;
+    private List<WinningCombo> spinWins;
 
 
-    public void SetBoard(Symbol[,] board)
+    private void Awake()
     {
+        stopper = GetComponent<LoopTimer>();    
+    }
+
+    private void OnEnable()
+    {
+        winlineShown += StartNextWinlineAnim;
+    }
+
+    public void SetBoard(Symbol[,] board, Action reelsStopped)
+    {
+        Wilds.Clear();
+
         // Symbol dropping animation delay for reels
         float delay = 0;
 
-        for (int i = 0; i < board.GetLength(0); i++)
+        for (int i = 0; i < 5; i++)
         {
             int yPos = 1;
 
-            for (int j = 0; j < board.GetLength(1); j++)
+            for (int j = 0; j < 3; j++)
             {
                 Symbol virtualSymbol = board[i, j];
-                GameObject prefab = Instantiate(GetSymbolType(virtualSymbol.SymbolType), new Vector2(Rows[i].transform.position.x, yPos + 3), ClubPrefab.transform.rotation, Rows[i].transform);
+                GameObject prefab = Instantiate(GetSymbolType(virtualSymbol.SymbolType), 
+                    new Vector2(Rows[i].transform.position.x, yPos + 3), ClubPrefab.transform.rotation, Rows[i].transform);
                 GameSymbol gs = prefab.GetComponent<GameSymbol>();
                 gs.Type = virtualSymbol.SymbolType;
-                gs.Coordinates = new Vector2(virtualSymbol.Coordinates.X, virtualSymbol.Coordinates.Y);
                 symbols[i, j] = prefab;
+
                 gs.Mover.Move(yPos, delay);
                 yPos--;
+
+                if (i == 4 && j == 2)
+                {
+                    stopper.ActivateTimer(1f, reelsStopped);
+                }
             }
 
-            delay += 0.01f;
+            delay += 0.02f;
         }
     }
 
-    public void ShowWins(List<WinningCombo> wins)
+    public void ShowWins(List<WinningCombo> wins, Action allWinsShown)
     {
-        for (int i = 0; i < wins.Count; i++) 
-        {
-            WinningCombo win = wins[i];
+        winAnimsFinished = allWinsShown;
+        winlineTracker = 0;
+        spinWins = wins;
 
-            for (int j = 0; j < win.Coordinates.Count; j++)
+        StartNextWinlineAnim();
+    }
+
+    public void StartNextWinlineAnim()
+    {
+        if (winlineTracker >= spinWins.Count)
+        {
+            winAnimsFinished?.Invoke();
+        }
+        else
+        {
+            ShowLineWin(spinWins[winlineTracker]);
+        }
+    }
+
+    public void ShowLineWin(WinningCombo winline)
+    {
+        winlineTracker++;
+
+        for (int i = 0; i < winline.Coordinates.Count; i++)
+        {
+            symbols[(int)winline.Coordinates[i].X, (int)winline.Coordinates[i].Y].
+                GetComponent<GameSymbol>().StartWinAnim();
+
+            if (i == winline.Coordinates.Count - 1)
             {
-                // ANIMATION
-                SpriteRenderer renderer = symbols[(int)win.Coordinates[j].X, (int)win.Coordinates[j].Y].GetComponent<SpriteRenderer>();
+                stopper.ActivateTimer(1f, winlineShown);
             }
         }
     }
 
-    public void ShowScatters(List<System.Numerics.Vector2> coords)
+    public void ClearWins(List<WinningCombo> wins, Action boardCleared)
     {
-        foreach (System.Numerics.Vector2 coord in coords)
-        {
-            SpriteRenderer symbol = symbols[(int)coord.X, (int)coord.Y].GetComponent<SpriteRenderer>();
-
-            symbol.color = Color.red;
-        }
-    }
-
-    public void ClearWins(List<WinningCombo> wins)
-    {
-        for (int i = 0; i < wins.Count; i++) 
+        for (int i = 0; i < wins.Count; i++)
         {
             WinningCombo wc = wins[i];
 
             for (int j = 0; j < wc.Coordinates.Count; j++)
             {
-                GameObject symbolToClear = symbols[(int)wc.Coordinates[j].X, (int)wc.Coordinates[j].Y];
+                GameSymbol symbolToClear = symbols[(int)wc.Coordinates[j].X, (int)wc.Coordinates[j].Y].
+                    GetComponent<GameSymbol>();
 
-                if (symbolToClear.GetComponent<GameSymbol>().Type != Symbols.Wild)
+                if (symbolToClear.Type != Symbols.Wild)
                 {
-                    Destroy(symbolToClear);
-
                     symbols[(int)wc.Coordinates[j].X, (int)wc.Coordinates[j].Y] = null;
+
+                    symbolToClear.RemoveSymbol(); 
+
+                    if (i == wins.Count - 1 && j == wc.Coordinates.Count - 1)
+                    {
+                        boardCleared?.Invoke();
+                    }
+                }
+                else
+                {
+                    if (i == wins.Count - 1 && j == wc.Coordinates.Count - 1)
+                    {
+                        boardCleared?.Invoke();
+                    }
                 }
             }
         }
-
-        ClearWilds();
     }
 
-    public void ClearWilds()
+    public void ClearWilds(Action wildCleared)
     {
-        List<GameObject> wildsToRemove = new List<GameObject>();
-
-        // Take hearth away
-        for (int i = 0; i < Wilds.Count; i++)
+        if (Wilds.Count > 0)
         {
-            GameSymbol wildScript = Wilds[i].GetComponent<GameSymbol>();
+            int i = Wilds.Count;
 
-            SpriteRenderer[] hearts = wildScript.GetComponentsInChildren<SpriteRenderer>();
-
-            hearts[wildScript.Hearts].enabled = false;
-
-            if (wildScript.Hearts <= 1)
+            for (int j = i; j > 0; j--)
             {
-                wildsToRemove.Add(wildScript.gameObject);
-            }
-            else
-            {
-                wildScript.Hearts--;
+                WildSymbol wild = Wilds[i - 1].GetComponent<WildSymbol>();
+                bool destroied = wild.RemoveHeart();
+
+                if (destroied)
+                {
+                    Wilds.RemoveAt(i - 1);
+                }
+
+                i--;
             }
         }
 
-        // Remove wilds with no hearts
-        for (int i = 0; i < wildsToRemove.Count; i++)
-        {
-            Wilds.Remove(wildsToRemove[i]);
-            GameSymbol wildScript = wildsToRemove[i].GetComponent<GameSymbol>();
-            symbols[(int)wildScript.Coordinates.x, (int)wildScript.Coordinates.y] = null;
-            Destroy(wildsToRemove[i]);
-        }
+        stopper.ActivateTimer(0.5f, wildCleared);
     }
 
     // Key = target, Value = symbol to move
-    public void MoveSymbols(Dictionary<System.Numerics.Vector2, System.Numerics.Vector2> symbolsToMove)
+    public void MoveSymbols(Dictionary<System.Numerics.Vector2, System.Numerics.Vector2> symbolsToMove, Action symbolsMoved)
     {
         foreach (var symbol in symbolsToMove)
         {
-            if (symbol.Value == symbol.Key)
-            {
-                continue;
-            }
+            GameSymbol objectToMove = symbols[(int)symbol.Value.X, (int)symbol.Value.Y].GetComponent<GameSymbol>();
 
-            GameObject objectToMove = symbols[(int)symbol.Value.X, (int)symbol.Value.Y];
+            symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = objectToMove.gameObject;
             symbols[(int)symbol.Value.X, (int)symbol.Value.Y] = null;
-            symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = objectToMove;
 
-            if (objectToMove != null)
-            {
-                objectToMove.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
-            }
+            objectToMove.Mover.Move(GetColumnCoord(symbol.Key.Y));
         }
+
+        stopper.ActivateTimer(0.5f, symbolsMoved);
     }
 
-    public void MakeWild(Symbol wild)
+    public void MakeWild(Symbol wild, Action wildMade)
     {
-        Debug.Log("Inside MakeWild");
-        GameObject wildPrefab = Instantiate(WildPrefab, new Vector2(GetRowCoord(wild.Coordinates.X), GetColumnCoord(wild.Coordinates.Y)), WildPrefab.transform.rotation, Rows[(int)wild.Coordinates.X].transform);
-        Transform[] hearts = wildPrefab.GetComponentsInChildren<Transform>();
+        GameObject wildPrefab = Instantiate(WildPrefab, new Vector2(GetRowCoord(wild.Coordinates.X), 
+            GetColumnCoord(wild.Coordinates.Y)), WildPrefab.transform.rotation, Rows[(int)wild.Coordinates.X].transform);
         GameSymbol wildSymbol = wildPrefab.GetComponent<GameSymbol>();
 
         symbols[(int)wild.Coordinates.X, (int)wild.Coordinates.Y] = wildPrefab;
-        wildSymbol.WildSetup(Symbols.Wild, wild.Hearts, wild.Multiplier, new Vector2(wild.Coordinates.X, wild.Coordinates.Y));
+        wildSymbol.WildSetup(Symbols.Wild, wild.Hearts, wild.Multiplier, wildMade);
         Wilds.Add(wildPrefab);
 
-        for (int i = 0; i < wild.Hearts; i++)
+        stopper.ActivateTimer(0.5f, wildMade);
+    }
+
+    public void ReSpin(Dictionary<System.Numerics.Vector2, Symbols> newSymbols, Action reelsStopped)
+    {
+        int i = 0;
+        int count = newSymbols.Count;
+
+        foreach (var symbol in newSymbols)
         {
-            hearts[i+1].GetComponent<SpriteRenderer>().enabled = true;
+            i++;
+
+            GameObject symbolPrefab = Instantiate(GetSymbolType(symbol.Value), new Vector2(GetRowCoord(symbol.Key.X), 
+                GetColumnCoord(symbol.Key.Y) + 3), Quaternion.Euler(Vector2.zero), Rows[(int)symbol.Key.X].transform);
+            symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = symbolPrefab;
+
+            symbolPrefab.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
+
+            if (i == count)
+            {
+                stopper.ActivateTimer(1f, reelsStopped);
+            }
         }
     }
 
-    public void ReSpin(Dictionary<System.Numerics.Vector2, Symbols> newSymbols)
+    public void ShowScatters(List<System.Numerics.Vector2> coords, Action finishedBonusAnim)
     {
-        foreach (var symbol in newSymbols)
+        foreach (System.Numerics.Vector2 coord in coords)
         {
-            GameObject symbolPrefab = Instantiate(GetSymbolType(symbol.Value), new Vector2(GetRowCoord(symbol.Key.X), GetColumnCoord(symbol.Key.Y) + 3), Quaternion.Euler(Vector2.zero), Rows[(int)symbol.Key.X].transform);
-            symbolPrefab.GetComponent<GameSymbol>().Mover.Move(GetColumnCoord(symbol.Key.Y));
-            symbols[(int)symbol.Key.X, (int)symbol.Key.Y] = symbolPrefab;
+            BonusSymbol symbol = symbols[(int)coord.X, (int)coord.Y].GetComponent<BonusSymbol>();
+            symbol.Blink();
         }
+
+        stopper.ActivateTimer(1f, finishedBonusAnim);
     }
 
     public void ClearBoard()
     {
-        for (int i = 0; i < symbols.GetLength(0); i++)
+        for (int i = 0; i < 5; i++)
         {
-            for (int j = 0; j < symbols.GetLength(1); j++)
+            for (int j = 0; j < 3; j++)
             {
                 Destroy(symbols[i, j]);
                 symbols[i, j] = null; 
@@ -184,7 +234,7 @@ public class BoardController : MonoBehaviour
         }
     }
 
-    public IEnumerator ActivateScatters(int place, int amount)
+    public void ActivateScatters(int place, int amount)
     {
         for (int i = place; i < place + amount; i++)
         {
@@ -194,8 +244,6 @@ public class BoardController : MonoBehaviour
             }
 
             Scatters[i].SetActive(true);
-
-            yield return new WaitForSeconds(0.5f);
         }
     }
 

@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -18,9 +19,21 @@ public class CanvasController : MonoBehaviour
     [SerializeField]
     private TextMeshProUGUI FreespinsLeft;
 
-    public void SetSpinWin(string text)
+    private ShowWin showWin;
+
+    private void Awake()
     {
-        SpinWin.text = text;
+        showWin = GetComponent<ShowWin>();
+    }
+
+    public void ShowSpinWin(decimal win, Action actionToCall)
+    {
+        showWin.Show(win, 0.5f, SpinWin, actionToCall);
+    }
+
+    public void ClearSpinWin()
+    {
+        SpinWin.text = "";
     }
 
     public void SetTotalWin(string text)

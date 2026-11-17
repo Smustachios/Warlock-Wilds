@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: -2081214314026798127}
   - component: {fileID: -8529168365788239331}
   - component: {fileID: 4616612501390176939}
+  - component: {fileID: -7730034311350929244}
+  - component: {fileID: 506469537741842610}
   m_Layer: 0
   m_Name: Bonus
   m_TagString: Untagged
@@ -82,7 +84,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 1
   m_Sprite: {fileID: 21300000, guid: 9394bb9c85aff444088729a1453750bd, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -107,7 +109,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1df2a06064cf67940bf99e4555bb97b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSymbol
-  MultiplierText: {fileID: 0}
 --- !u!114 &-8529168365788239331
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120,8 +121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4079795486d801c4ea9595e9e9f9bd46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveSymbol
-  lastSymbol: 0
-  speed: 0.1
+  speed: 1
 --- !u!95 &4616612501390176939
 Animator:
   serializedVersion: 7
@@ -144,3 +144,27 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-7730034311350929244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6140323354471891697}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 155ebdfee44b800448b596d872c38e7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestroySymbol
+--- !u!114 &506469537741842610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6140323354471891697}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 437f7a8b9927cca4595a362428f1e437, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BonusSymbol

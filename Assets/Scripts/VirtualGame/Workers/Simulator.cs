@@ -50,9 +50,9 @@ public class Simulator
             }
 
             fullSpin.newSymbols = spinner.ReSpin(board, reels);
-            
-            wins = winChecker.CheckWin(board);
+
             spins.Add(fullSpin);
+            wins = winChecker.CheckWin(board);
 
             fullSpin = new FullSpin(board, wins);
         }
@@ -103,6 +103,8 @@ public class Simulator
             {
                 wild.Hearts += bonusHearts;
                 wild.Multiplier += bonusMultiplier;
+                board.BoardGrid[(int)wild.Coordinates.X, (int)wild.Coordinates.Y].Multiplier += bonusMultiplier;
+                board.BoardGrid[(int)wild.Coordinates.X, (int)wild.Coordinates.Y].Hearts += bonusHearts;
                 fullSpin.wild = wild;
             }
 
