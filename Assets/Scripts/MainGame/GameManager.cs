@@ -20,6 +20,7 @@ public class GameManager : MonoBehaviour
     private Action finishBonusAnim;
     private Action finishedBonusWin;
     private Action finishedCollectingScatters;
+    private Action startNewFreespin;
     private int freespinTracker = 0;
     private int freespinsLeft = 5;
     private int levelScatters = 0;
@@ -46,7 +47,8 @@ public class GameManager : MonoBehaviour
         finishedSpins += FinishSpin;
         finishBonusAnim += ShowScatterWin;
         finishedBonusWin += SetUpBonus;
-        finishedCollectingScatters += Spin;
+        finishedCollectingScatters += FinishScatterCheck;
+        startNewFreespin += Spin;
     }
 
     public void SpinButton()
@@ -56,6 +58,8 @@ public class GameManager : MonoBehaviour
 
     public void Spin()
     {
+        canvasController.SetFreespinsMessage("");
+
         if (!isSpinning && !playingBonus)
         {
             isSpinning = true;
@@ -74,7 +78,7 @@ public class GameManager : MonoBehaviour
             isSpinning = true;
 
             canvasController.SetFreespinsMessage("");
-            canvasController.SetFreespinsLeft($"{freespinsLeft - freespinTracker - 1} freespins left!");
+            canvasController.SetFreespinsLeft($"{freespinsLeft - freespinTracker - 1}");
 
             boardController.ClearBoard();
 
@@ -131,10 +135,18 @@ public class GameManager : MonoBehaviour
 
         if (newScatters > 0 && bonusLevel < 4)
         {
-            boardController.ActivateScatters(totalScatters, newScatters);
             totalScatters += newScatters;
-        }
 
+            boardController.ActivateScatters(spinData.Freespins[freespinTracker].Scatters, finishedCollectingScatters);
+        }
+        else
+        {
+            FinishScatterCheck();
+        }
+    }
+
+    private void FinishScatterCheck()
+    {
         if (levelScatters >= 4 && bonusLevel < 4)
         {
             bonusLevel++;
@@ -152,7 +164,7 @@ public class GameManager : MonoBehaviour
         else
         {
             isSpinning = false;
-            stopper.ActivateTimer(1.0f, finishedCollectingScatters);
+            stopper.ActivateTimer(1.0f, startNewFreespin);
         }
     }
 

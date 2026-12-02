@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
-using System.Collections;
 
 public class BoardController : MonoBehaviour
 {
+    [SerializeField]
+    private SpriteRenderer Blackout;
+
     [SerializeField]
     private GameObject[] Rows;
 
@@ -14,14 +16,21 @@ public class BoardController : MonoBehaviour
 
     [SerializeField]
     private GameObject[] Scatters;
+    [SerializeField]
+    private ScatterLightning ScatterLightning;
 
     private LoopTimer stopper;
     private Action winAnimsFinished;
     private Action winlineShown;
+    private Action scatterCheckFinished;
+    private Action finishedLightning;
     private List<GameObject> Wilds = new List<GameObject>();
     private GameObject[,] symbols = new GameObject[5, 3];
     private int winlineTracker = 0;
     private List<WinningCombo> spinWins;
+    private WinningCombo scatters;
+    private int topScatterTracker;
+    private int scatterIndex;
 
 
     private void Awake()
@@ -32,6 +41,7 @@ public class BoardController : MonoBehaviour
     private void OnEnable()
     {
         winlineShown += StartNextWinlineAnim;
+        finishedLightning += ActivateLightning;
     }
 
     public void SetBoard(Symbol[,] board, Action reelsStopped)
@@ -73,6 +83,12 @@ public class BoardController : MonoBehaviour
         winlineTracker = 0;
         spinWins = wins;
 
+        if (wins.Count > 0)
+        {
+            Blackout.color = new Color(0, 0, 0, 0.9f);
+            Blackout.sortingOrder = 5;
+        }
+
         StartNextWinlineAnim();
     }
 
@@ -80,6 +96,8 @@ public class BoardController : MonoBehaviour
     {
         if (winlineTracker >= spinWins.Count)
         {
+            Blackout.color = new Color(0, 0, 0, 0.65f);
+            Blackout.sortingOrder = 1;
             winAnimsFinished?.Invoke();
         }
         else
@@ -213,6 +231,8 @@ public class BoardController : MonoBehaviour
 
     public void ShowScatters(List<System.Numerics.Vector2> coords, Action finishedBonusAnim)
     {
+        topScatterTracker = 0;
+
         foreach (System.Numerics.Vector2 coord in coords)
         {
             BonusSymbol symbol = symbols[(int)coord.X, (int)coord.Y].GetComponent<BonusSymbol>();
@@ -234,16 +254,29 @@ public class BoardController : MonoBehaviour
         }
     }
 
-    public void ActivateScatters(int place, int amount)
+    public void ActivateScatters(WinningCombo scatters, Action scatterCheckFinished)
     {
-        for (int i = place; i < place + amount; i++)
-        {
-            if (place + amount > 12)
-            {
-                break;
-            }
+        this.scatters = scatters;
+        scatterIndex = 0;
+        this.scatterCheckFinished = scatterCheckFinished;
 
-            Scatters[i].SetActive(true);
+        ActivateLightning();
+    }
+
+    private void ActivateLightning()
+    {
+        ScatterLightning.ActivateLightning(scatters.Coordinates[scatterIndex]);
+        Scatters[topScatterTracker].SetActive(true);
+        topScatterTracker++;
+        scatterIndex++;
+
+        if (topScatterTracker > 11 || scatterIndex >= scatters.Coordinates.Count)
+        {
+            stopper.ActivateTimer(0.5f, scatterCheckFinished);
+        }
+        else
+        {
+            stopper.ActivateTimer(0.5f, finishedLightning);
         }
     }
 

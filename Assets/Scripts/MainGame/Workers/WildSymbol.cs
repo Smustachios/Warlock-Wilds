@@ -47,6 +47,7 @@ public class WildSymbol : MonoBehaviour
 
     public void DisableSplash()
     {
+        renderer.sortingOrder = 4;
         SplashRenderer.enabled = false;
     }
 

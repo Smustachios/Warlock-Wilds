@@ -5,17 +5,20 @@ public class WinAnim : MonoBehaviour
 {
     [SerializeField]
     private SpriteRenderer renderer;
+    private SpriteRenderer _renderer;
     private Transform _transform;
     private float timeBetweenFrames = 0.2f;
     private int frameCount = 3;
     private int frameTracker = 0;
     private float timer = 0;
-    private Vector3 scaler = new Vector3(0.1f, 0.1f);
+    private Vector3 scaler = new Vector3(0.01f, 0.01f);
 
 
     public void StartAnim()
     {
         renderer.enabled = true;
+        renderer.sortingOrder = 6;
+        _renderer.sortingOrder = 7;
         frameTracker = 0;
 
         enabled = true;
@@ -24,6 +27,7 @@ public class WinAnim : MonoBehaviour
     private void Awake()
     {
         _transform = GetComponent<Transform>();
+        _renderer = GetComponent<SpriteRenderer>();
     }
 
     private void FixedUpdate()
