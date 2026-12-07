@@ -11,16 +11,26 @@ public class ShowWin : MonoBehaviour
     private float t = 0;
     private Action actionToCall;
     private TextMeshProUGUI textToChange;
+    private bool quickShow = false;
 
 
-    public void Show(decimal win, float speed, TextMeshProUGUI text, Action actionToCall)
+    public void Show(decimal win, decimal bet, TextMeshProUGUI text, Action actionToCall)
     {
         t = 0;
-        this.speed = speed;
         amount = win;
         textToChange = text;
         this.actionToCall = actionToCall;
-        enabled = true;
+        quickShow = CalcTime(win, bet);
+
+        if (quickShow)
+        {
+            textToChange.text = decimal.Round(amount, 2).ToString();
+            stopper.ActivateTimer(0.5f, actionToCall);
+        }
+        else
+        {
+            enabled = true;
+        }
     }
 
     private void FixedUpdate()
@@ -33,5 +43,18 @@ public class ShowWin : MonoBehaviour
             enabled = false;
             stopper.ActivateTimer(0.5f, actionToCall);
         }
+    }
+
+    private bool CalcTime(decimal win, decimal bet)
+    {
+        bool b = false;
+        decimal result = win / bet;
+
+        if (result < 0.4M)
+        {
+            b = true;
+        }
+
+        return b;
     }
 }

@@ -266,6 +266,8 @@ public class BoardController : MonoBehaviour
     private void ActivateLightning()
     {
         ScatterLightning.ActivateLightning(scatters.Coordinates[scatterIndex]);
+        BonusSymbol symbol = symbols[(int)scatters.Coordinates[scatterIndex].X, (int)scatters.Coordinates[scatterIndex].Y].GetComponent<BonusSymbol>();
+        symbol.Blink();
         Scatters[topScatterTracker].SetActive(true);
         topScatterTracker++;
         scatterIndex++;

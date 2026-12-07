@@ -9,6 +9,8 @@ public class GameManager : MonoBehaviour
 
     [SerializeField]
     private CanvasController canvasController;
+    [SerializeField]
+    private GameObject FakeBoard;
     private LoopTimer stopper;
     private GameLoop gameLoop;
     private Simulator simulator;
@@ -24,10 +26,10 @@ public class GameManager : MonoBehaviour
     private int freespinTracker = 0;
     private int freespinsLeft = 5;
     private int levelScatters = 0;
-    private int totalScatters = 0;
     private int bonusLevel = 1;
     private decimal totalWin = 0;
     private decimal spinWin = 0;
+    private bool autoSpinEnabled = false;
 
 
 
@@ -53,12 +55,19 @@ public class GameManager : MonoBehaviour
 
     public void SpinButton()
     {
-       Spin();
+        Spin();
+        FakeBoard.SetActive(false);
+    }
+
+    public void AutoSpinButton()
+    {
+        autoSpinEnabled = !autoSpinEnabled;
+        canvasController.AutoSpin(autoSpinEnabled);
     }
 
     public void Spin()
     {
-        canvasController.SetFreespinsMessage("");
+        canvasController.DeactivateSplashes();
 
         if (!isSpinning && !playingBonus)
         {
@@ -76,8 +85,6 @@ public class GameManager : MonoBehaviour
         else if (!isSpinning && playingBonus)
         {
             isSpinning = true;
-
-            canvasController.SetFreespinsMessage("");
             canvasController.SetFreespinsLeft($"{freespinsLeft - freespinTracker - 1}");
 
             boardController.ClearBoard();
@@ -89,7 +96,7 @@ public class GameManager : MonoBehaviour
     public void ShowTotalWin(decimal spinWin, Action actionToCall)
     {
         this.spinWin = spinWin;
-        canvasController.ShowSpinWin(spinWin, actionToCall);
+        canvasController.ShowSpinWin(spinWin, bankrollManager.Bet, actionToCall);
     }
 
     public void ClearSpinWin()
@@ -124,6 +131,11 @@ public class GameManager : MonoBehaviour
             totalWin = 0;
             canvasController.SetTotalWin("");
             isSpinning = false;
+
+            if (autoSpinEnabled)
+            {
+                stopper.ActivateTimer(0.25f, Spin);
+            }
         }
     }
 
@@ -135,8 +147,6 @@ public class GameManager : MonoBehaviour
 
         if (newScatters > 0 && bonusLevel < 4)
         {
-            totalScatters += newScatters;
-
             boardController.ActivateScatters(spinData.Freespins[freespinTracker].Scatters, finishedCollectingScatters);
         }
         else
@@ -152,7 +162,7 @@ public class GameManager : MonoBehaviour
             bonusLevel++;
             freespinsLeft += 2;
             levelScatters -= 4;
-            canvasController.SetFreespinsMessage("2 extra spins won!");
+            canvasController.ActivateExtraFsSplash();
         }
 
         freespinTracker++;
@@ -164,7 +174,15 @@ public class GameManager : MonoBehaviour
         else
         {
             isSpinning = false;
-            stopper.ActivateTimer(1.0f, startNewFreespin);
+
+            if (canvasController.ExtraSpinsSplash.activeSelf)
+            {
+                stopper.ActivateTimer(2f, startNewFreespin);
+            }
+            else
+            {
+                stopper.ActivateTimer(0.5f, startNewFreespin);
+            }
         }
     }
 
@@ -176,13 +194,13 @@ public class GameManager : MonoBehaviour
     private void ShowScatterWin()
     {
         spinWin = spinData.ScatterWin;
-        canvasController.ShowSpinWin(spinWin, finishedBonusWin);
+        canvasController.ShowSpinWin(spinWin, bankrollManager.Bet, finishedBonusWin);
     }
     private void SetUpBonus()
     {
         ClearSpinWin();
 
-        canvasController.SetFreespinsMessage("5 freespins won!!");
+        canvasController.ActivateFreespinsSplash();
         freespinsLeft = 5;
 
         playingBonus = true;
@@ -192,7 +210,7 @@ public class GameManager : MonoBehaviour
     private void FinishBonus()
     {
         canvasController.SetFreespinsLeft("");
-        canvasController.SetFreespinsMessage($"{spinData.Freespins.Count} freespins won {totalWin}!!");
+        canvasController.ActivateFinishFsSplash(freespinTracker, totalWin);
 
         totalWin = 0;
         canvasController.SetTotalWin("");
@@ -203,7 +221,6 @@ public class GameManager : MonoBehaviour
         bonusLevel = 1;
 
         boardController.DeactivateScatters();
-        totalScatters = 0;
 
         playingBonus = false;
         isSpinning = false;

@@ -14,8 +14,8 @@ public class Spinner
     private float extraWildP = 0.25f;
     private float extraHeartP = 0.25f;
     private float extraMultiplierP = 0.15f;
-    private float bonusSymbolP = 0.3f;
-    private float symbolBonusP = 0.1f;
+    private float bonusSymbolP = 0.1f;
+    private float symbolBonusP = 0.03f;
 
     // First spin of the game
     public void InitialSpin(Board board, List<Reel> reels)
@@ -39,8 +39,6 @@ public class Spinner
                         int randomSymbol = rng.Next(0, reel.reelSymbols.Count);
 
                         board.BoardGrid[i, j] = new Symbol(reel.reelSymbols[randomSymbol]);
-
-                        // reel.reelSymbols.RemoveAt(randomSymbol);
                     }
                 }
             }
@@ -52,8 +50,6 @@ public class Spinner
                     int randomSymbol = rng.Next(0, reel.reelSymbols.Count);
 
                     board.BoardGrid[i, j] = new Symbol(reel.reelSymbols[randomSymbol]);
-
-                    // reel.reelSymbols.RemoveAt(randomSymbol);
                 }
             }
         }
@@ -85,8 +81,6 @@ public class Spinner
 
                     board.BoardGrid[i, j] = new Symbol(reel.reelSymbols[randomSymbol]);
                     emptyCoords.Add(new Vector2(i, j));
-
-                    // reel.reelSymbols.RemoveAt(randomSymbol);
 
                     newSymbols.Add(new Vector2(i, j), board.BoardGrid[i, j].SymbolType);
                 }
