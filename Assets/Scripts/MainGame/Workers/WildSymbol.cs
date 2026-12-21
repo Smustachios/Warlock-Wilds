@@ -45,9 +45,27 @@ public class WildSymbol : MonoBehaviour
         Destroy(this.gameObject);
     }
 
+    public void RaiseSortingLayers()
+    {
+        MultiplierText.sortingOrder = 8;
+
+        for (int i = 0; i < 6; i++)
+        {
+            hearts[i].sortingOrder = 8;
+        }
+    }
+
     public void DisableSplash()
     {
         renderer.sortingOrder = 4;
+
+        MultiplierText.sortingOrder = 5;
+
+        for (int i = 0; i < 6; i++)
+        {
+            hearts[i].sortingOrder = 5;
+        }
+
         SplashRenderer.enabled = false;
     }
 
@@ -65,6 +83,6 @@ public class WildSymbol : MonoBehaviour
         }
 
         renderer.enabled = true;
-        MultiplierText.text = $"x{Multiplier}";
+        MultiplierText.text = $"X{Multiplier}";
     }
 }

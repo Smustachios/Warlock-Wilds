@@ -4,8 +4,7 @@ using UnityEngine.Events;
 
 public class MoveSymbol : MonoBehaviour
 {
-    [SerializeField]
-    private float speed = 1f;
+    private float speed = 1.5f;
 
     private Transform _transform;
     private float targetPos;
@@ -28,6 +27,8 @@ public class MoveSymbol : MonoBehaviour
 
     public void Move(float endPos)
     {
+        t = 0;
+        stopper = 0;
         targetPos = endPos + offSet;
         this.enabled = true;
     }

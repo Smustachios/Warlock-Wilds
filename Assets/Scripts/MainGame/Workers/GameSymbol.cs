@@ -24,7 +24,7 @@ public class GameSymbol : MonoBehaviour
 
     public void StartWinAnim()
     {
-        winAnim.StartAnim();
+        winAnim.StartAnim(Type == Symbols.Wild);
     }
 
     public void RemoveSymbol()

@@ -4,7 +4,7 @@ using UnityEngine;
 public class WinAnim : MonoBehaviour
 {
     [SerializeField]
-    private SpriteRenderer renderer;
+    private SpriteRenderer splashRenderer;
     private SpriteRenderer _renderer;
     private Transform _transform;
     private float timeBetweenFrames = 0.2f;
@@ -14,12 +14,17 @@ public class WinAnim : MonoBehaviour
     private Vector3 scaler = new Vector3(0.01f, 0.01f);
 
 
-    public void StartAnim()
+    public void StartAnim(bool isWild)
     {
-        renderer.enabled = true;
-        renderer.sortingOrder = 6;
+        splashRenderer.enabled = true;
+        splashRenderer.sortingOrder = 6;
         _renderer.sortingOrder = 7;
         frameTracker = 0;
+
+        if (isWild)
+        {
+            GetComponent<WildSymbol>().RaiseSortingLayers();
+        }
 
         enabled = true;
     }

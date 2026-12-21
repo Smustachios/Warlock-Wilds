@@ -135,7 +135,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65a583e1874e4634396bfdb8bdb288cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WinAnim
-  renderer: {fileID: 4043845955713965425}
+  splashRenderer: {fileID: 4043845955713965425}
 --- !u!114 &-6290484197636768542
 MonoBehaviour:
   m_ObjectHideFlags: 0

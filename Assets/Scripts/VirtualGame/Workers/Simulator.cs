@@ -15,6 +15,10 @@ public class Simulator
 
     private List<Reel> reels;
     private List<Reel> bonusReels;
+    private float reelBonusProb = 0.1f;
+    private float symbolBonusProb = 0.03f;
+    private float fsReelBonusProb = 0.19f;
+    private float fsSymbolBonusProb = 0.05f;
 
     public Simulator()
     {
@@ -27,9 +31,9 @@ public class Simulator
         SpinData spinData = new SpinData();
         List<FullSpin> spins = new List<FullSpin>();
 
-        Board board = new Board(new Symbol[5,3]);
+        Board board = new Board(new Symbol[5, 3]);
 
-        spinner.InitialSpin(board, reels);
+        spinner.InitialSpin(board, reels, reelBonusProb);
         List<WinningCombo> wins = winChecker.CheckWin(board);
 
         FullSpin fullSpin = new FullSpin(board, wins);
@@ -49,7 +53,7 @@ public class Simulator
                 fullSpin.wild = wild;
             }
 
-            fullSpin.newSymbols = spinner.ReSpin(board, reels);
+            fullSpin.newSymbols = spinner.ReSpin(board, reels, symbolBonusProb);
 
             spins.Add(fullSpin);
             wins = winChecker.CheckWin(board);
@@ -84,7 +88,7 @@ public class Simulator
 
         Board board = new Board(new Symbol[5, 3]);
 
-        spinner.InitialSpin(board, reels);
+        spinner.InitialSpin(board, reels, fsReelBonusProb);
         List<WinningCombo> wins = winChecker.CheckWin(board);
 
         FullSpin fullSpin = new FullSpin(board, wins);
@@ -108,7 +112,7 @@ public class Simulator
                 fullSpin.wild = wild;
             }
 
-            fullSpin.newSymbols = spinner.ReSpin(board, reels);
+            fullSpin.newSymbols = spinner.ReSpin(board, reels, fsSymbolBonusProb);
 
             wins = winChecker.CheckWin(board);
             spins.Add(fullSpin);
@@ -137,7 +141,7 @@ public class Simulator
         int collectedScatters = 0;
         int level = 1;
 
-        while(spinsLeft > 0)
+        while (spinsLeft > 0)
         {
             List<FullSpin> spin = SingleFreespin(bonusHearts, bonusMultiplier, out WinningCombo scatters);
 
@@ -163,20 +167,5 @@ public class Simulator
         }
 
         return freespins;
-    }
-
-    //DEBUG
-    private void PrintBoard(Symbol[,] board)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            string line = "";
-
-            for (int j = 0; j < 5; j++)
-            {
-                line += $"[{(int)board[j, i].SymbolType}]";
-            }
-            Debug.Log(line);
-        }
     }
 }

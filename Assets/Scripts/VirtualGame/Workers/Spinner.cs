@@ -14,17 +14,15 @@ public class Spinner
     private float extraWildP = 0.25f;
     private float extraHeartP = 0.25f;
     private float extraMultiplierP = 0.15f;
-    private float bonusSymbolP = 0.1f;
-    private float symbolBonusP = 0.03f;
 
     // First spin of the game
-    public void InitialSpin(Board board, List<Reel> reels)
+    public void InitialSpin(Board board, List<Reel> reels, float reelBonusProb)
     {
         for (int i = 0; i < 5; i++)
         {
             Reel reel = reels[i];
             // Each reel has small chance to get bonus symbol
-            if (rng.NextDouble() <= bonusSymbolP)
+            if (rng.NextDouble() <= reelBonusProb)
             {
                 int bonusPos = rng.Next(0, 3);
 
@@ -56,7 +54,7 @@ public class Spinner
     }
 
 
-    public Dictionary<Vector2, Symbols> ReSpin(Board board, List<Reel> reels)
+    public Dictionary<Vector2, Symbols> ReSpin(Board board, List<Reel> reels, float symbolBonusProb)
     {
         Random rng = new Random();
         Dictionary<Vector2, Symbols> newSymbols = new Dictionary<Vector2, Symbols>();
@@ -92,7 +90,7 @@ public class Spinner
 
             if (!hasBonus && emptys >= 1)
             {
-                if (rng.NextDouble() <= emptys * symbolBonusP)
+                if (rng.NextDouble() <= emptys * symbolBonusProb)
                 {
                     Vector2 pos = emptyCoords[rng.Next(0, emptyCoords.Count)];
                     board.BoardGrid[(int)pos.X, (int)pos.Y] = new Symbol(Symbols.Bonus);
@@ -165,7 +163,7 @@ public class Spinner
         // Only small chance to get new wild if already has a wild on the board
         else
         {
-            if (rng.NextDouble() < extraWildP)
+            if (rng.NextDouble() < extraWildP && emptySymbols.Count > 0)
             {
                 Vector2 newWild = emptySymbols[rng.Next(0, emptySymbols.Count)];
 
